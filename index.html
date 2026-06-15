@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Driver Workload Assignment — Research Findings</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#0071CE;--blue-dark:#004F9A;--blue-light:#E8F4FF;
+  --green:#00873C;--green-light:#E6F5ED;
+  --orange:#E57200;--orange-light:#FFF3E8;
+  --red:#C81414;--red-light:#FDEAEA;
+  --purple:#6B3FA0;--purple-light:#F0EAF8;
+  --gray-50:#F8FAFC;--gray-100:#F1F5F9;--gray-200:#E2E8F0;
+  --gray-500:#64748B;--gray-700:#334155;--gray-900:#0F172A;
+  --text:#1E293B;--text-light:#64748B;--border:#E2E8F0;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+  --r:8px;--rl:12px
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--gray-50);color:var(--text);line-height:1.6;font-size:15px}
+p{margin-bottom:12px}p:last-child{margin-bottom:0}
+.topnav{position:sticky;top:0;z-index:100;background:#fff;border-bottom:3px solid var(--blue);padding:0 24px;display:flex;align-items:center;height:52px;overflow-x:auto;scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav-brand{font-weight:800;color:var(--blue);font-size:14px;white-space:nowrap;margin-right:20px;padding-right:20px;border-right:1px solid var(--border);flex-shrink:0}
+.topnav a{text-decoration:none;color:var(--text-light);font-size:13px;font-weight:500;padding:0 12px;height:52px;display:flex;align-items:center;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-3px;transition:all .15s}
+.topnav a:hover,.topnav a.active{color:var(--blue);border-bottom-color:var(--blue)}
+.page{max-width:1100px;margin:0 auto;padding:32px 24px 80px}
+.section{margin-bottom:56px;scroll-margin-top:68px}
+.section-header{margin-bottom:24px;padding-bottom:12px;border-bottom:2px solid var(--blue)}
+.section-header h2{font-size:22px;font-weight:800;color:var(--gray-900);margin-bottom:4px}
+.section-header p{color:var(--text-light);font-size:14px}
+.hero{background:linear-gradient(135deg,var(--blue-dark) 0%,var(--blue) 100%);border-radius:var(--rl);padding:40px 48px;color:#fff;margin-bottom:40px}
+.hero-tag{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.7;margin-bottom:8px}
+.hero h1{font-size:28px;font-weight:800;line-height:1.2;margin-bottom:8px}
+.hero-sub{font-size:15px;opacity:.8;margin-bottom:0}
+.hero-meta{display:flex;gap:32px;flex-wrap:wrap;margin-top:24px;padding-top:24px;border-top:1px solid rgba(255,255,255,.2)}
+.hero-meta-item{display:flex;flex-direction:column;gap:2px}
+.hero-meta-label{font-size:10px;font-weight:700;opacity:.6;text-transform:uppercase;letter-spacing:.08em}
+.hero-meta-value{font-size:13px;font-weight:600}
+.hero-stats{display:flex;gap:40px;flex-wrap:wrap;margin-top:24px}
+.hero-stat-num{font-size:34px;font-weight:800;line-height:1}
+.hero-stat-label{font-size:11px;opacity:.7;margin-top:2px}
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:24px;border:1px solid var(--border)}
+.card-title{font-size:14px;font-weight:700;color:var(--gray-900);margin-bottom:8px}
+.card-body{font-size:13px;color:var(--text-light);line-height:1.6}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.grid-4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px}
+.grid-5{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+@media(max-width:1050px){.grid-5{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:900px){.grid-4,.grid-3{grid-template-columns:1fr 1fr}.grid-5{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.grid-2,.grid-3,.grid-4,.grid-5{grid-template-columns:1fr}.hero{padding:28px 24px}.hero h1{font-size:22px}}
+.participant-card{background:#fff;border-radius:var(--rl);border:1px solid var(--border);box-shadow:var(--shadow);padding:20px;position:relative;overflow:hidden}
+.participant-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
+.participant-card.western::before{background:var(--blue)}
+.participant-card.eastern::before{background:var(--green)}
+.participant-card.notes::before{background:var(--purple)}
+.p-label{font-size:18px;font-weight:800;color:var(--gray-900);margin-bottom:2px}
+.p-role{font-size:11px;color:var(--text-light);margin-bottom:12px}
+.p-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.tag{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600}
+.tag-blue{background:var(--blue-light);color:var(--blue-dark)}
+.tag-green{background:var(--green-light);color:var(--green)}
+.tag-gray{background:var(--gray-100);color:var(--gray-700)}
+.tag-orange{background:var(--orange-light);color:var(--orange)}
+.tag-purple{background:var(--purple-light);color:var(--purple)}
+.p-stat{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--gray-100);font-size:12px}
+.p-stat:last-child{border-bottom:none}
+.p-stat-label{color:var(--text-light)}
+.p-stat-value{font-weight:600;color:var(--text);text-align:right;max-width:58%}
+.quote{border-left:4px solid var(--blue);padding:14px 18px;background:var(--blue-light);border-radius:0 var(--r) var(--r) 0;margin:16px 0}
+.quote p{font-size:14px;font-style:italic;color:var(--gray-700);margin-bottom:6px;line-height:1.7}
+.quote-attr{font-size:12px;font-weight:700;color:var(--blue-dark)}
+.finding-card{background:#fff;border-radius:var(--r);border:1px solid var(--border);padding:20px;display:flex;gap:14px}
+.finding-icon{width:38px;height:38px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.finding-content h3{font-size:14px;font-weight:700;color:var(--gray-900);margin-bottom:4px}
+.finding-content p{font-size:13px;color:var(--text-light);line-height:1.5}
+.auto-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}
+@media(max-width:900px){.auto-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.auto-grid{grid-template-columns:1fr}}
+.auto-tier{border-radius:var(--rl);padding:20px;border:2px solid transparent}
+.at1{background:var(--green-light);border-color:var(--green)}
+.at2{background:var(--blue-light);border-color:var(--blue)}
+.at3{background:var(--orange-light);border-color:var(--orange)}
+.at4{background:var(--red-light);border-color:var(--red)}
+.auto-tier-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.auto-tier-ico{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;flex-shrink:0}
+.at1 .auto-tier-ico{background:var(--green)}.at2 .auto-tier-ico{background:var(--blue)}.at3 .auto-tier-ico{background:var(--orange)}.at4 .auto-tier-ico{background:var(--red)}
+.auto-tier-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:2px}
+.at1 .auto-tier-lbl{color:var(--green)}.at2 .auto-tier-lbl{color:var(--blue)}.at3 .auto-tier-lbl{color:var(--orange)}.at4 .auto-tier-lbl{color:var(--red)}
+.auto-tier-title{font-size:13px;font-weight:700;color:var(--gray-900)}
+.auto-sub{font-size:11px;font-weight:600;margin-bottom:12px}
+.at1 .auto-sub{color:var(--green)}.at2 .auto-sub{color:var(--blue)}.at3 .auto-sub{color:var(--orange)}.at4 .auto-sub{color:var(--red)}
+.auto-item{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-top:1px solid rgba(0,0,0,.07);font-size:12px;color:var(--gray-700);line-height:1.5}
+.auto-dot{width:6px;height:6px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.at1 .auto-dot{background:var(--green)}.at2 .auto-dot{background:var(--blue)}.at3 .auto-dot{background:var(--orange)}.at4 .auto-dot{background:var(--red)}
+.pp-item{background:#fff;border-radius:var(--r);border:1px solid var(--border);padding:20px 24px;margin-bottom:12px}
+.pp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:12px}
+.pp-title{font-size:15px;font-weight:700;color:var(--gray-900)}
+.pp-dots{display:flex;gap:4px;flex-shrink:0}
+.dot-on{width:12px;height:12px;border-radius:50%;background:var(--blue)}
+.dot-off{width:12px;height:12px;border-radius:50%;background:var(--gray-200)}
+.pp-desc{font-size:13px;color:var(--text-light);line-height:1.6;margin-bottom:10px}
+.pp-voices{display:flex;flex-wrap:wrap;gap:6px}
+.vtag{padding:2px 10px;border-radius:999px;font-size:11px;font-weight:600;background:var(--gray-100);color:var(--gray-700)}
+.trust-row{display:flex;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.trust-row:last-child{border-bottom:none}
+.trust-person{font-size:13px;font-weight:700;width:130px;flex-shrink:0}
+.trust-bar-wrap{flex:1;min-width:100px;height:8px;background:var(--gray-100);border-radius:999px;overflow:hidden}
+.trust-bar{height:100%;border-radius:999px}
+.trust-lbl{font-size:12px;color:var(--text-light);min-width:180px}
+.fix-card{background:#fff;border-radius:var(--r);border:1px solid var(--border);padding:22px;border-top:3px solid var(--blue)}
+.fix-person{font-size:12px;font-weight:700;color:var(--blue);margin-bottom:5px}
+.fix-ask{font-size:15px;font-weight:800;color:var(--gray-900);margin-bottom:8px}
+.fix-detail{font-size:13px;color:var(--text-light);line-height:1.6}
+.impl{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.impl:last-child{border-bottom:none}
+.impl-num{width:28px;height:28px;border-radius:50%;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.impl-content h4{font-size:14px;font-weight:700;color:var(--gray-900);margin-bottom:4px}
+.impl-content p{font-size:13px;color:var(--text-light);line-height:1.6}
+.callout{border-radius:var(--r);padding:14px 18px;display:flex;gap:12px;align-items:flex-start;margin:16px 0}
+.ci{background:var(--blue-light)}.cw{background:var(--orange-light)}.cs{background:var(--green-light)}.cp{background:var(--purple-light)}
+.callout-icon{font-size:16px;flex-shrink:0;margin-top:2px}
+.callout-body{font-size:13px;color:var(--gray-700);line-height:1.6}
+.callout-body strong{color:var(--gray-900)}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--gray-100);padding:10px 14px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-500);border-bottom:1px solid var(--border)}
+td{padding:11px 14px;border-bottom:1px solid var(--gray-100);vertical-align:top;color:var(--text)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--gray-50)}
+.blist{list-style:none;padding:0}
+.blist li{padding:5px 0 5px 18px;position:relative;font-size:13px;color:var(--text);line-height:1.5}
+.blist li::before{content:'';position:absolute;left:0;top:12px;width:6px;height:6px;border-radius:50%;background:var(--blue)}
+h3.sub{font-size:16px;font-weight:700;color:var(--gray-900);margin:28px 0 14px}
+.mb-4{margin-bottom:16px}
+.legend-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600;margin:4px}
+.footer{margin-top:64px;padding:24px 0;border-top:1px solid var(--border);text-align:center;font-size:12px;color:var(--text-light)}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="topnav-brand">🚛 Driver Workload Research</div>
+  <a href="#summary">Summary</a>
+  <a href="#participants">Participants</a>
+  <a href="#current-state">Current State</a>
+  <a href="#decision">Decision Criteria</a>
+  <a href="#automation">Automation Framework</a>
+  <a href="#pain-points">Pain Points</a>
+  <a href="#trust">Trust &amp; Transparency</a>
+  <a href="#exceptions">Exceptions</a>
+  <a href="#adoption">Adoption</a>
+  <a href="#one-thing">One Big Fix</a>
+  <a href="#implications">Implications</a>
+</nav>
+
+<div class="page">
+
+<!-- ═══ HERO ═══ -->
+<div class="hero">
+  <div class="hero-tag">Project Raptor · Foundational Research · Internal</div>
+  <h1>Driver Workload Assignment<br>Research Findings</h1>
+  <p class="hero-sub">Semi-structured interviews with Load Logistic Managers across Eastern and Western TCCs</p>
+  <div class="hero-meta">
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Study Owner</span>
+      <span class="hero-meta-value">Ryan Pace, UX Research</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Stakeholders</span>
+      <span class="hero-meta-value">Kumaresan · Jepson · Singh · Pottorff</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Field Dates</span>
+      <span class="hero-meta-value">June 11–12, 2026</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Method</span>
+      <span class="hero-meta-value">45-min semi-structured interviews</span>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div><div class="hero-stat-num">5</div><div class="hero-stat-label">Research participants</div></div>
+    <div><div class="hero-stat-num">4</div><div class="hero-stat-label">Full transcripts</div></div>
+    <div><div class="hero-stat-num">2</div><div class="hero-stat-label">Command centers (W + E)</div></div>
+    <div><div class="hero-stat-num">RDC + GDC</div><div class="hero-stat-label">DC types represented</div></div>
+  </div>
+</div>
+
+<!-- ═══ PARTICIPANT KEY ═══ -->
+<div class="callout ci" style="margin-bottom:28px">
+  <div class="callout-icon">🔑</div>
+  <div class="callout-body">
+    <strong>Participant key</strong> — feedback is not attributed directly to individuals in this readout (per participant consent).
+    &nbsp;
+    <span class="legend-pill" style="background:var(--blue-light);color:var(--blue-dark)">P1</span> Western TCC · RDC Outbound · ~10 mo.
+    <span class="legend-pill" style="background:var(--blue-light);color:var(--blue-dark)">P2</span> Western TCC · Set Runs · 3 yr.
+    <span class="legend-pill" style="background:var(--blue-light);color:var(--blue-dark)">P3</span> Western TCC · Automated GDC · 20 yr.
+    <span class="legend-pill" style="background:var(--green-light);color:var(--green)">P4</span> Eastern TCC · Perishable GDC · 21 yr. (transcript)
+    <span class="legend-pill" style="background:var(--purple-light);color:var(--purple)">P5</span> Eastern TCC · Perishable GDC · 21 yr. (notes)
+  </div>
+</div>
+
+<!-- ═══ EXECUTIVE SUMMARY ═══ -->
+<div class="section" id="summary">
+  <div class="section-header">
+    <h2>Executive Summary</h2>
+    <p>Six high-confidence findings that directly answer the study's success criteria</p>
+  </div>
+  <div class="grid-2" style="gap:12px">
+    <div class="finding-card">
+      <div class="finding-icon" style="background:var(--blue-light)">🔍</div>
+      <div class="finding-content">
+        <h3>Data quality breaks trust — the optimization logic rarely does</h3>
+        <p>All 5 participants said the system's reasoning is sound when inputs are accurate. Root causes of bad recommendations are upstream data problems: inaccurate bills-by times, stale ETDs, and driver hours that don't reflect actual constraints.</p>
+      </div>
+    </div>
+    <div class="finding-card">
+      <div class="finding-icon" style="background:var(--orange-light)">⏰</div>
+      <div class="finding-content">
+        <h3>Planning toward the end of the delivery window costs acceptance</h3>
+        <p>The optimizer favors the late portion of delivery windows. GDC operators see early-arriving drivers waiting with no verified plans while ready freight sits unassigned. Every participant listed this as a top-3 fix.</p>
+      </div>
+    </div>
+    <div class="finding-card">
+      <div class="finding-icon" style="background:var(--green-light)">✅</div>
+      <div class="finding-content">
+        <h3>"Verified" is the right signal — but it has critical blind spots</h3>
+        <p>Verified status is the primary acceptance trigger across all participants. But it doesn't confirm backhaul on-time status, the 14-hour on-duty clock, calendar-event conflicts, or driver layover cost implications.</p>
+      </div>
+    </div>
+    <div class="finding-card">
+      <div class="finding-icon" style="background:var(--purple-light)">🔁</div>
+      <div class="finding-content">
+        <h3>Backhaul re-addition and batch deletion are the biggest time sinks</h3>
+        <p>When LLMs remove a backhaul, the system re-adds it next cycle — creating repetitive rework. Stride requires one-at-a-time trip deletion. One DC alone spends 15–45 minutes daily on pure manual cleanup.</p>
+      </div>
+    </div>
+    <div class="finding-card">
+      <div class="finding-icon" style="background:var(--green-light)">🤝</div>
+      <div class="finding-content">
+        <h3>LLMs want better recommendations to approve — not autonomous dispatch</h3>
+        <p>No participant wanted full auto-dispatch. The consistent ask: surface better-quality verified plans faster, so the human approval step is a quick confirm rather than a detective exercise.</p>
+      </div>
+    </div>
+    <div class="finding-card">
+      <div class="finding-icon" style="background:var(--blue-light)">📈</div>
+      <div class="finding-content">
+        <h3>Low acceptance rates reflect environment complexity, not resistance</h3>
+        <p>P3's &lt;40% acceptance is driven by automated-DC data limitations and hourly driver type gaps — not distrust. P4 and P5's GDC same-day freight timing adds complexity. Fix environment constraints and acceptance rises.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PARTICIPANTS ═══ -->
+<div class="section" id="participants">
+  <div class="section-header">
+    <h2>Study Participants</h2>
+    <p>5 Load Logistic Managers — 3 Western TCC, 2 Eastern TCC · 4 full transcripts, 1 moderator notes</p>
+  </div>
+
+  <div class="callout cp mb-4">
+    <div class="callout-icon">📋</div>
+    <div class="callout-body"><strong>About P4 and P5:</strong> Both represent Eastern TCC operations covering the same North Carolina GDCs. P4's data is sourced from the recorded transcript (June 12, 2026). P5's data is sourced from moderator field notes taken during a separate session. Their highly aligned profiles reflect working in the same operational environment — and cross-reference each other's findings with strong consistency.</div>
+  </div>
+
+  <div class="grid-5">
+    <!-- P1 -->
+    <div class="participant-card western">
+      <div class="p-label">P1</div>
+      <div class="p-role">Western TCC · RDC Outbound</div>
+      <div class="p-tags">
+        <span class="tag tag-blue">Western TCC</span>
+        <span class="tag tag-gray">RDC · Outbound</span>
+        <span class="tag tag-orange">~10 Mo. Tenure</span>
+      </div>
+      <div class="p-stat"><span class="p-stat-label">DC Type</span><span class="p-stat-value">Regional (RDC)</span></div>
+      <div class="p-stat"><span class="p-stat-label">Volume</span><span class="p-stat-value">70–120 dispatches/day</span></div>
+      <div class="p-stat"><span class="p-stat-label">Shift</span><span class="p-stat-value">Day (~6am–4pm)</span></div>
+      <div class="p-stat"><span class="p-stat-label">Trust</span><span class="p-stat-value">~65–70%</span></div>
+      <div class="p-stat"><span class="p-stat-label">Source</span><span class="p-stat-value">Transcript · Jun 11</span></div>
+    </div>
+
+    <!-- P2 -->
+    <div class="participant-card western">
+      <div class="p-label">P2</div>
+      <div class="p-role">Western TCC · Set Runs</div>
+      <div class="p-tags">
+        <span class="tag tag-blue">Western TCC</span>
+        <span class="tag tag-gray">Set Runs · Region 1</span>
+        <span class="tag tag-purple">3 Yr. Tenure</span>
+      </div>
+      <div class="p-stat"><span class="p-stat-label">DC Type</span><span class="p-stat-value">Multi-DC (West Coast)</span></div>
+      <div class="p-stat"><span class="p-stat-label">Volume</span><span class="p-stat-value">~125 routes/day (split)</span></div>
+      <div class="p-stat"><span class="p-stat-label">Shift</span><span class="p-stat-value">6am–5pm</span></div>
+      <div class="p-stat"><span class="p-stat-label">Trust</span><span class="p-stat-value">Very high</span></div>
+      <div class="p-stat"><span class="p-stat-label">Source</span><span class="p-stat-value">Transcript · Jun 11</span></div>
+    </div>
+
+    <!-- P3 -->
+    <div class="participant-card western">
+      <div class="p-label">P3</div>
+      <div class="p-role">Western TCC · Automated GDC</div>
+      <div class="p-tags">
+        <span class="tag tag-blue">Western TCC</span>
+        <span class="tag tag-gray">GDC · Automated Refrigerated</span>
+        <span class="tag tag-green">20 Yr. Tenure</span>
+      </div>
+      <div class="p-stat"><span class="p-stat-label">DC Type</span><span class="p-stat-value">Grocery (GDC) — automated</span></div>
+      <div class="p-stat"><span class="p-stat-label">Volume</span><span class="p-stat-value">~145 routes/day</span></div>
+      <div class="p-stat"><span class="p-stat-label">Shift</span><span class="p-stat-value">6am–5pm</span></div>
+      <div class="p-stat"><span class="p-stat-label">Trust</span><span class="p-stat-value">&lt;40% acceptance (DC constraints)</span></div>
+      <div class="p-stat"><span class="p-stat-label">Source</span><span class="p-stat-value">Transcript · Jun 11</span></div>
+    </div>
+
+    <!-- P4 -->
+    <div class="participant-card eastern">
+      <div class="p-label">P4</div>
+      <div class="p-role">Eastern TCC · Perishable GDC</div>
+      <div class="p-tags">
+        <span class="tag tag-green">Eastern TCC</span>
+        <span class="tag tag-gray">GDC · Perishable Round-Trip</span>
+        <span class="tag tag-green">21 Yr. Tenure</span>
+      </div>
+      <div class="p-stat"><span class="p-stat-label">DC Coverage</span><span class="p-stat-value">2 GDCs (NC)</span></div>
+      <div class="p-stat"><span class="p-stat-label">Volume</span><span class="p-stat-value">~100 total moves/shift</span></div>
+      <div class="p-stat"><span class="p-stat-label">Shift</span><span class="p-stat-value">6am–6pm (Fri–Sun)</span></div>
+      <div class="p-stat"><span class="p-stat-label">Trust</span><span class="p-stat-value">High when verified</span></div>
+      <div class="p-stat"><span class="p-stat-label">Source</span><span class="p-stat-value">Transcript · Jun 12</span></div>
+    </div>
+
+    <!-- P5 -->
+    <div class="participant-card notes">
+      <div class="p-label">P5</div>
+      <div class="p-role">Eastern TCC · Perishable GDC</div>
+      <div class="p-tags">
+        <span class="tag tag-green">Eastern TCC</span>
+        <span class="tag tag-gray">GDC · Perishable Round-Trip</span>
+        <span class="tag tag-green">21 Yr. Tenure</span>
+        <span class="tag tag-purple">Notes Only</span>
+      </div>
+      <div class="p-stat"><span class="p-stat-label">DC Coverage</span><span class="p-stat-value">2 GDCs (NC)</span></div>
+      <div class="p-stat"><span class="p-stat-label">Volume</span><span class="p-stat-value">~100 total moves/shift</span></div>
+      <div class="p-stat"><span class="p-stat-label">Shift</span><span class="p-stat-value">6am–6pm (weekend)</span></div>
+      <div class="p-stat"><span class="p-stat-label">Trust</span><span class="p-stat-value">High; ~25% verified taken</span></div>
+      <div class="p-stat"><span class="p-stat-label">Source</span><span class="p-stat-value">Moderator Notes · Jun 12</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CURRENT STATE ═══ -->
+<div class="section" id="current-state">
+  <div class="section-header">
+    <h2>Current-State Workflow</h2>
+    <p>How LLMs assign driver workloads today — tools, process, and shift patterns across DC types</p>
+  </div>
+
+  <h3 class="sub">Tools & Systems</h3>
+  <div class="card mb-4">
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>System</th><th>Primary Use</th><th>Used By</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Dispatcher</strong></td><td>Main dispatch interface — drivers, loads, verified plans, workload assignment</td><td>All 5</td></tr>
+        <tr><td><strong>Stride</strong></td><td>Trip &amp; load lifecycle — remove, reassign, cancel, reset trip status</td><td>All 5</td></tr>
+        <tr><td><strong>Platform Science</strong></td><td>Real-time HOS verification — cross-check when driver hours appear off or disputed</td><td>P1, P2</td></tr>
+        <tr><td><strong>Atlas (WMS)</strong></td><td>Warehouse management — check loading progress and dock-out timing before dispatching</td><td>P3</td></tr>
+        <tr><td><strong>Teams Chat (HyperCare)</strong></td><td>Real-time exception communication from local transportation office coordinators</td><td>P1, P2, P3</td></tr>
+        <tr><td><strong>Shift Passdown Form</strong></td><td>Written handoff at shift change — driver/route ratios, urgent issues, focus areas</td><td>P1</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <h3 class="sub">How Shifts Start</h3>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">RDC &amp; Set Runs (P1, P2)</div>
+      <ul class="blist">
+        <li>Verbal + written handoff from overnight shift</li>
+        <li>Review Dispatcher snapshot — late counts, unplanned loads, driver ratio</li>
+        <li>Triage urgent loads: missed pickups, sick driver callouts</li>
+        <li>Set runs: workload visible 2 days ahead; plan relays and PT capacity early</li>
+        <li>Morning focus on dispatching FLW drivers as they clock in (5–10am)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">GDC — Grocery (P3, P4, P5)</div>
+      <ul class="blist">
+        <li>Check Atlas warehouse loading status immediately on arrival (P3)</li>
+        <li>If warehouse is behind → all morning drivers wait; find trailer moves and cleanup work</li>
+        <li>Morning ops call at ~8:30am to align on driver shifts, coverage gaps, and expected volumes</li>
+        <li>Grocery routing drops at 6am — same-day freight only (unlike RDC which is day-ahead)</li>
+        <li>P4/P5: ~50% of assignments verified on average; only ~25% of those actually taken</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="sub">When Decisions Change Most Often</h3>
+  <div class="grid-2">
+    <div class="card" style="border-left:4px solid var(--blue)">
+      <div class="card-title">🌅 Morning (6–10am) — GDC operators</div>
+      <div class="card-body">Routing drops, warehouse loading uncertain. Driver FLW clocks start. System may recommend loads not yet physically ready. Highest risk of cascading reassignments if an early mistake isn't caught.</div>
+    </div>
+    <div class="card" style="border-left:4px solid var(--orange)">
+      <div class="card-title">☀️ Afternoon (Noon–3pm) — RDC operators</div>
+      <div class="card-body">Driver exceptions peak — suppliers not ready, pallet issues at stores, drivers near end of HOS. Most re-dispatches happen here. Teams chat volume spikes significantly.</div>
+    </div>
+  </div>
+
+  <h3 class="sub">Standard Assignment Flow</h3>
+  <div class="card">
+    <ol style="padding-left:20px;line-height:2.1;font-size:14px;color:var(--text)">
+      <li><strong>Assess unplanned or at-risk loads</strong> — anything planning late, unassigned, or past departure window is triaged first</li>
+      <li><strong>Scan verified assignments</strong> — check delivery window, ETD alignment, backhaul timing before accepting</li>
+      <li><strong>Accept or manually adjust</strong> — take verified moves that check out; manually assign for unverified or GDC loads not yet ready</li>
+      <li><strong>Handle Teams chat exceptions</strong> — breakdowns, driver refusals, load-not-ready, equipment failures</li>
+      <li><strong>Comment on removals in WTCC</strong> — required notation when pulling a driver off a load (reason code for service failure audit trail)</li>
+      <li><strong>Monitor and rebalance continuously</strong> — adjust for late starts, weather, shifting capacity throughout shift</li>
+    </ol>
+  </div>
+
+  <div class="quote">
+    <p>"Before we accept anything, we're usually looking through it. The main thing I'm looking at is this delivery window and seeing what time the driver gets there. That is the most priority thing."</p>
+    <div class="quote-attr">— P1 · Western TCC, RDC Outbound</div>
+  </div>
+</div>
+
+<!-- ═══ DECISION CRITERIA ═══ -->
+<div class="section" id="decision">
+  <div class="section-header">
+    <h2>Decision Criteria & Judgment</h2>
+    <p>What LLMs consider before making or adjusting an assignment — and what makes a decision hard</p>
+  </div>
+
+  <h3 class="sub">Primary Decision Factors (All Participants)</h3>
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title">🕐 Delivery Window Timing</div>
+      <div class="card-body">Will the driver arrive before the due time? Is the system planning at the front or back of the window? The single most important factor across all five participants.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">⏱️ Driver ETD</div>
+      <div class="card-body">When will the driver realistically be ready to depart? Predicted ETDs have significantly improved trust. Cross-checked via Platform Science when data appears stale or manipulated.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">🚗 Driver Hours (HOS)</div>
+      <div class="card-body">11-hour drive clock, 14-hour on-duty clock, 70-hour weekly. All three matter. The 14-hour is the binding constraint for multi-stop GDC routes — but is only visible on one screen in Dispatcher.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">📦 Load Type &amp; Priority</div>
+      <div class="card-body">Grocery and perishable outrank GM. Strict appointments outrank pool loads. Verified status acts as a first-pass confidence filter before closer review.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">🏠 Return-to-Domicile</div>
+      <div class="card-body">Driver needs to return home or a specific DC by end of work week. Set run and OTR routes require matching destinations along the driver's loop — missed connections cascade.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">📋 Pickup Window (Pool vs. Strict)</div>
+      <div class="card-body">Pool loads ready after a specific time (24hr vendors show 2359). Strict loads are live with narrow windows that create LOS risk if missed — need more planning lead time.</div>
+    </div>
+  </div>
+
+  <h3 class="sub">Straightforward vs. Judgment-Required Decisions</h3>
+  <div class="grid-2">
+    <div class="card" style="border-left:4px solid var(--green)">
+      <div class="card-title" style="color:var(--green)">✅ Rule-Based / Straightforward</div>
+      <ul class="blist" style="margin-top:8px">
+        <li>Verified plan, delivery on time, driver has sufficient hours → accept</li>
+        <li>Same-store set run dispatch with an identical daily pattern</li>
+        <li>FLW driver available → assign to longest available trip in region</li>
+        <li>Pool load ready, driver ETD aligns with pickup window → take it</li>
+      </ul>
+    </div>
+    <div class="card" style="border-left:4px solid var(--orange)">
+      <div class="card-title" style="color:var(--orange)">⚠️ Judgment-Required / Complex</div>
+      <ul class="blist" style="margin-top:8px">
+        <li>Driver shifting across DCs — how many, where, and when to pull back</li>
+        <li>Night meat/produce staffing at GDCs: timing symmetry for next-day coverage</li>
+        <li>Tight dispatch on a 5–6 stop route where 14-hour clock is the constraint</li>
+        <li>Driver near end-of-week with a close connection window</li>
+        <li>Sacrificing a backhaul to protect a store delivery</li>
+        <li>Traffic-impacted markets (DFW congestion, weather events)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout cw">
+    <div class="callout-icon">⚠️</div>
+    <div class="callout-body"><strong>GDC-specific: the 14-hour on-duty clock (P3).</strong> The 14-hour clock cannot be paused once started. With multi-stop routes averaging 40 minutes per stop, drivers at the automated GDC exhaust their 14-hour on-duty limit well before the 11-hour drive clock runs out. The system plans against drive time only, producing verified recommendations that are operationally infeasible. Affects ~95 drivers at that DC and requires manual override every time — yet the 14-hour figure is only visible on one screen.</div>
+  </div>
+
+  <div class="quote">
+    <p>"The most complicated one I think is always going to be learning how to shift drivers and how many. You'll start shifting and then you overshift — and now you're taking lates back at where you just moved drivers from. Trying to find that balance is the hardest."</p>
+    <div class="quote-attr">— P1 · Western TCC, RDC Outbound</div>
+  </div>
+</div>
+
+<!-- ═══ AUTOMATION FRAMEWORK ═══ -->
+<div class="section" id="automation">
+  <div class="section-header">
+    <h2>Automation Opportunity Framework</h2>
+    <p>Which dispatch decisions can be delegated fully, recommended, flagged for review, or must stay human — based on participant consensus</p>
+  </div>
+
+  <div class="callout ci" style="margin-bottom:4px">
+    <div class="callout-icon">💡</div>
+    <div class="callout-body"><strong>Central deliverable.</strong> This framework reflects consensus across all 5 participants. No one wanted full autonomous dispatch. The universal ask: <strong>better-quality verified recommendations that a human can confirm quickly,</strong> with automation reserved for the most predictable, low-risk tasks.</div>
+  </div>
+
+  <div class="auto-grid">
+    <div class="auto-tier at1">
+      <div class="auto-tier-head">
+        <div class="auto-tier-ico">🤖</div>
+        <div><div class="auto-tier-lbl">Tier 1</div><div class="auto-tier-title">Full Automation</div></div>
+      </div>
+      <div class="auto-sub">Safe to fully delegate</div>
+      <div class="auto-item"><div class="auto-dot"></div>Identical set run dispatches (same driver, same store, every day)</div>
+      <div class="auto-item"><div class="auto-dot"></div>Auto-dispatch FLW drivers to longest available trip in region</div>
+      <div class="auto-item"><div class="auto-dot"></div>Pallet load building: auto-create loads from processor spreadsheets (replace manual EDI)</div>
+      <div class="auto-item"><div class="auto-dot"></div>Batch cleanup of expired deadhead, BOB, and unused empty-move trips</div>
+      <div class="auto-item"><div class="auto-dot"></div>Load status timestamp update when DC confirms bills-by time</div>
+    </div>
+
+    <div class="auto-tier at2">
+      <div class="auto-tier-head">
+        <div class="auto-tier-ico">👍</div>
+        <div><div class="auto-tier-lbl">Tier 2</div><div class="auto-tier-title">Recommend → Approve</div></div>
+      </div>
+      <div class="auto-sub">System suggests, LLM confirms</div>
+      <div class="auto-item"><div class="auto-dot"></div>Standard verified driver-route pairings (streamline current approval step)</div>
+      <div class="auto-item"><div class="auto-dot"></div>Backhaul pairing recommendations after primary route assignment</div>
+      <div class="auto-item"><div class="auto-dot"></div>Relay trip next-leg planning (auto-find continuation driver)</div>
+      <div class="auto-item"><div class="auto-dot"></div>GDC same-day route assignment once freight is confirmed ready</div>
+      <div class="auto-item"><div class="auto-dot"></div>Driver-shift quantity suggestions when LOS risk is detected</div>
+    </div>
+
+    <div class="auto-tier at3">
+      <div class="auto-tier-head">
+        <div class="auto-tier-ico">🔍</div>
+        <div><div class="auto-tier-lbl">Tier 3</div><div class="auto-tier-title">System Flags → Human Decides</div></div>
+      </div>
+      <div class="auto-sub">Always escalate for human decision</div>
+      <div class="auto-item"><div class="auto-dot"></div>Any dispatch involving day-cab or hourly drivers (10-hour shift limit)</div>
+      <div class="auto-item"><div class="auto-dot"></div>Multi-stop routes where 14-hour on-duty clock is the binding constraint</div>
+      <div class="auto-item"><div class="auto-dot"></div>Strict appointment loads approaching deadline</div>
+      <div class="auto-item"><div class="auto-dot"></div>Drivers near end-of-work-week with tight connection windows</div>
+      <div class="auto-item"><div class="auto-dot"></div>Traffic/weather-impacted markets</div>
+      <div class="auto-item"><div class="auto-dot"></div>Calendar events (PTO/vacation) blocking verified dispatch status</div>
+      <div class="auto-item"><div class="auto-dot"></div>Verified route on time but attached backhaul is late</div>
+      <div class="auto-item"><div class="auto-dot"></div>Driver layover scenarios that sacrifice pay without being flagged</div>
+    </div>
+
+    <div class="auto-tier at4">
+      <div class="auto-tier-head">
+        <div class="auto-tier-ico">🛑</div>
+        <div><div class="auto-tier-lbl">Tier 4</div><div class="auto-tier-title">Human Control Only</div></div>
+      </div>
+      <div class="auto-sub">Do not automate</div>
+      <div class="auto-item"><div class="auto-dot"></div>Cross-DC driver shifting decisions (macro staffing rebalance)</div>
+      <div class="auto-item"><div class="auto-dot"></div>Final dispatch approval for any perishable or grocery freight</div>
+      <div class="auto-item"><div class="auto-dot"></div>Situations requiring local knowledge the system cannot access</div>
+      <div class="auto-item"><div class="auto-dot"></div>Replacing a dispatched driver mid-route with cascading reassignments</div>
+      <div class="auto-item"><div class="auto-dot"></div>PT (purchased transportation) approval decisions</div>
+      <div class="auto-item"><div class="auto-dot"></div>Any auto-dispatch that would commit a driver an LLM has mentally reserved for a recovery plan</div>
+    </div>
+  </div>
+
+  <div class="quote" style="margin-top:24px">
+    <p>"I like the recommendations, but I would never feel comfortable with grocery automatically dispatching. I want it to make recommendations all day, but I want to be able to approve those... It may take things away that I need. And once something is dispatched, it's really hard to find new stuff and recover."</p>
+    <div class="quote-attr">— P3 · Western TCC, Automated GDC</div>
+  </div>
+
+  <div class="quote">
+    <p>"I don't think there's any process that couldn't at some point be automated, but not any of it could be fully automated. There's always going to be a human in the loop for especially these complex scenarios."</p>
+    <div class="quote-attr">— P2 · Western TCC, Set Runs</div>
+  </div>
+</div>
+
+<!-- ═══ PAIN POINTS ═══ -->
+<div class="section" id="pain-points">
+  <div class="section-header">
+    <h2>Top Pain Points</h2>
+    <p>Ranked by frequency — filled dots show how many of 5 participants surfaced each issue</p>
+  </div>
+
+  <div class="pp-item">
+    <div class="pp-head">
+      <div class="pp-title">1. System plans deliveries toward the end of the window instead of ASAP</div>
+      <div class="pp-dots"><div class="dot-on"></div><div class="dot-on"></div><div class="dot-on"></div><div class="dot-on"></div><div class="dot-on"></div></div>
+    </div>
+    <div class="pp-desc">The optimizer fills the back half of delivery windows. GDC operators see early-arriving drivers with no verified plans while ready freight waits. P4 and P5 both named this as the #1 requested fix. P3's moderator notes confirm delivery window logic improvement as the top priority from their East Coast sessions.</div>
+    <div class="pp-voices"><span class="vtag">P1</span><span class="vtag">P2</span><span class="vtag">P3</span><span class="vtag">P4</span><span class="vtag">P5</span></div>
+    <div class="quote" style="margin-top:12px">
+      <p>"Just having it deliver as soon as possible instead of as late as possible in delivery windows — that's where I think we would see the biggest impact and our acceptance would go way up."</p>
+      <div class="quote-attr">— P4 · Eastern TCC, Perishable GDC</div>
+    </div>
+  </div>
+
+  <div class="pp-item">
+    <div class="pp-head">
+      <div class="pp-title">2. Inaccurate input data — bills-by times, ETDs, driver hours</div>
+      <div class="pp-dots"><div class="dot-on"></div><div class="dot-on"></div><div class="dot-on"></div><div class="dot-on"></div><div class="dot-on"></div></div>
+    </div>
+    <div class="pp-desc">The most pervasive root cause of bad recommendations across all sessions. Bills-by times on P-DASH loads are often speculative. Driver ETDs can be stale or manipulated. At the automated GDC, bills-by times can't be manually corrected. Driver type classifications exist but don't affect planning calculations.</div>
+    <div class="pp-voices"><span class="vtag">P1</span><span class="vtag">P2</span><span class="vtag">P3</span><span class="vtag">P4</span><span class="vtag">P5</span></div>
+    <div class="quote" style="margin-top:12px">
+      <p>"If you look at the logic behind it, it makes sense. The data we gave them was incorrect. Driver hours, ATDs, bills-by times, delivery times, vendor pickup times — those are wrong, that's what triggers it. I don't think I've ever seen an example where I'm like, 'Why did this plan this?'"</p>
+      <div class="quote-attr">— P2 · Western TCC, Set Runs</div>
+    </div>
+  </div>
+
+  <div class="pp-item">
+    <div class="pp-head">
+      <div class="pp-title">3. System re-adds removed backhauls in the next optimizer cycle</div>
+      <div class="pp-dots"><div class="dot-on"></div><div class="dot-on"></div><div class="dot-off"></div><div class="dot-on"></div><div class="dot-off"></div></div>
+    </div>
+    <div class="pp-desc">When an LLM manually removes a backhaul because it doesn't work operationally, the system re-attaches it during the next 6-minute optimization cycle. Creates repetitive manual re-removal and erodes confidence that the system respects human input.</div>
+    <div class="pp-voices"><span class="vtag">P1</span><span class="vtag">P2</span><span class="vtag">P4</span></div>
+    <div class="quote" style="margin-top:12px">
+      <p>"I already said that it doesn't work today. Why is it consistent? Why is it insisting on me doing this one thing?"</p>
+      <div class="quote-attr">— P2 · Western TCC, Set Runs</div>
+    </div>
+  </div>
+
+  <div class="pp-item">
+    <div class="pp-head">
+      <div class="pp-title">4. No batch deletion for unused trips, deadheads, and BOBs in Stride</div>
+      <div class="pp-dots"><div class="dot-on"></div><div class="dot-off"></div><div class="dot-on"></div><div class="dot-off"></div><div class="dot-off"></div></div>
+    </div>
+    <div class="pp-desc">Stride requires single-item deletion — paste, wait, delete, one at a time. The legacy system supported multi-select bulk deletion. The automated GDC accumulates 10–20 stale trips per day; P3 spent a full hour cleaning up 300 piled-up trips after a weekend. P1's DC had 620 total trips in the system with only ~130–140 being real, active loads.</div>
+    <div class="pp-voices"><span class="vtag">P1</span><span class="vtag">P3</span></div>
+    <div class="quote" style="margin-top:12px">
+      <p>"In our old system, you could delete multiple trips at once. In Stride you have to do them one at a time. If you had 50 loads you had to delete, that could literally take 25 minutes. Something that's very old can do this in under five minutes."</p>
+      <div class="quote-attr">— P3 · Western TCC, Automated GDC</div>
+    </div>
+  </div>
+
+  <div class="pp-item">
+    <div class="pp-head">
+      <div class="pp-title">5. "Verified on time" doesn't confirm the attached backhaul is on time</div>
+      <div class="pp-dots"><div class="dot-on"></div><div class="dot-off"></div><div class="dot-off"></div><div class="dot-on"></div><div class="dot-on"></div></div>
+    </div>
+    <div class="pp-desc">Verified status reflects only the primary store route. LLMs must manually open every trip with an attached backhaul to check whether pickup and delivery are also on time. P4's moderator notes explicitly flag this as a key trust gap. The "verified" signal is incomplete for any trip with an attached backhaul.</div>
+    <div class="pp-voices"><span class="vtag">P1</span><span class="vtag">P4</span><span class="vtag">P5 (notes)</span></div>
+  </div>
+
+  <div class="pp-item">
+    <div class="pp-head">
+      <div class="pp-title">6. 14-hour on-duty clock only visible on one Dispatcher screen</div>
+      <div class="pp-dots"><div class="dot-off"></div><div class="dot-off"></div><div class="dot-on"></div><div class="dot-off"></div><div class="dot-off"></div></div>
+    </div>
+    <div class="pp-desc">The main dispatch board shows all three HOS clocks. Every other screen (trip assignment, workload-add, individual driver) shows only 11-hour and 70-hour. At the automated GDC with 5–6-stop routes, the 14-hour clock is the actual binding constraint but is invisible where decisions get made — causing verified recommendations that are operationally infeasible.</div>
+    <div class="pp-voices"><span class="vtag">P3</span></div>
+  </div>
+
+  <div class="pp-item">
+    <div class="pp-head">
+      <div class="pp-title">7. Day-cab and hourly driver types not reflected in HOS planning</div>
+      <div class="pp-dots"><div class="dot-off"></div><div class="dot-off"></div><div class="dot-on"></div><div class="dot-off"></div><div class="dot-off"></div></div>
+    </div>
+    <div class="pp-desc">Day-cab and hourly drivers have a 10-hour shift limit — not standard 11-hour HOS. The driver type field exists but doesn't change HOS calculations. P3 skips ~95 drivers in the queue entirely because their hour data can't be trusted. Some have fixed shift-end times the system doesn't surface.</div>
+    <div class="pp-voices"><span class="vtag">P3</span></div>
+  </div>
+
+  <div class="pp-item">
+    <div class="pp-head">
+      <div class="pp-title">8. Local office removal requests without valid operational reasons</div>
+      <div class="pp-dots"><div class="dot-off"></div><div class="dot-on"></div><div class="dot-off"></div><div class="dot-off"></div><div class="dot-off"></div></div>
+    </div>
+    <div class="pp-desc">For OTR dispatchers, a significant source of rework is the local transportation office requesting load removals on behalf of drivers who simply prefer a different assignment — without providing an operational reason. There's no mechanism to require a reason code before processing a removal request.</div>
+    <div class="pp-voices"><span class="vtag">P2</span></div>
+  </div>
+</div>
+
+<!-- ═══ TRUST & TRANSPARENCY ═══ -->
+<div class="section" id="trust">
+  <div class="section-header">
+    <h2>Trust, Transparency & Confidence</h2>
+    <p>What evidence and context LLMs need before accepting system recommendations</p>
+  </div>
+
+  <h3 class="sub">System Trust by Participant</h3>
+  <div class="card mb-4">
+    <div class="trust-row">
+      <div class="trust-person">P1 · Western RDC</div>
+      <div class="trust-bar-wrap"><div class="trust-bar" style="width:68%;background:var(--blue)"></div></div>
+      <div class="trust-lbl" style="color:var(--blue)">~65–70% · leans into system more than peers</div>
+    </div>
+    <div class="trust-row">
+      <div class="trust-person">P2 · Set Runs</div>
+      <div class="trust-bar-wrap"><div class="trust-bar" style="width:90%;background:var(--green)"></div></div>
+      <div class="trust-lbl" style="color:var(--green)">Very high · data quality is the only concern</div>
+    </div>
+    <div class="trust-row">
+      <div class="trust-person">P3 · Auto GDC</div>
+      <div class="trust-bar-wrap"><div class="trust-bar" style="width:38%;background:var(--orange)"></div></div>
+      <div class="trust-lbl" style="color:var(--orange)">&lt;40% acceptance · DC constraints, not distrust of logic</div>
+    </div>
+    <div class="trust-row">
+      <div class="trust-person">P4 · Eastern GDC</div>
+      <div class="trust-bar-wrap"><div class="trust-bar" style="width:65%;background:var(--blue)"></div></div>
+      <div class="trust-lbl" style="color:var(--blue)">High when verified · ~50% of verified taken</div>
+    </div>
+    <div class="trust-row">
+      <div class="trust-person">P5 · Eastern GDC</div>
+      <div class="trust-bar-wrap"><div class="trust-bar" style="width:60%;background:var(--purple)"></div></div>
+      <div class="trust-lbl" style="color:var(--purple)">High · ~25% of verified actually accepted (timing gaps)</div>
+    </div>
+  </div>
+
+  <div class="callout cs">
+    <div class="callout-icon">✅</div>
+    <div class="callout-body"><strong>Key finding:</strong> Trust failures are almost never about the optimization logic being wrong. They are about <strong>upstream data quality</strong> and <strong>verified status blind spots</strong> (backhaul timing, 14-hour clock, layover cost, calendar events). Fix the data inputs and patch the verified signal's gaps before building new transparency UI.</div>
+  </div>
+
+  <h3 class="sub">Confidence Scores: Binary Wins Over Percentages</h3>
+  <div class="grid-2">
+    <div class="card" style="border-left:4px solid var(--green)">
+      <div class="card-title" style="color:var(--green)">Preferred: Binary Verified / Not Verified</div>
+      <div class="card-body">P4 and P5 (Eastern TCC) both explicitly preferred a binary indicator over a percentage confidence score — confirmed by both transcript and moderator notes. P2 agreed. A score introduces analysis paralysis: LLMs start debating whether 94% is "good enough."</div>
+    </div>
+    <div class="card" style="border-left:4px solid var(--orange)">
+      <div class="card-title" style="color:var(--orange)">Exception: Close Dispatches Need a "Why"</div>
+      <div class="card-body">P4 and P1 both said that for <em>tight, close-call dispatches specifically</em>, a brief explanation of why the system made that recommendation would build confidence. Not for routine assignments — only when margin is narrow or unusual trade-offs are present.</div>
+    </div>
+  </div>
+
+  <div class="quote" style="margin-top:16px">
+    <p>"I think it's better how it is, like an all or nothing, because then people start thinking too much. Like, well, this one's only a 97 confidence — now instead of verified or not, it's how verified is it. And we're back to leaving it up to interpretation."</p>
+    <div class="quote-attr">— P4 · Eastern TCC, Perishable GDC</div>
+  </div>
+
+  <h3 class="sub">Root Cause: Data Issues That Drive False-Positive Recommendations</h3>
+  <div class="card">
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Data Source</th><th>Problem</th><th>Impact on Acceptance</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Bills-by Times (P-DASH)</strong></td><td>Planned readiness times often incorrect; automated DCs can't be manually corrected</td><td>Verified plans on loads not yet ready; false positives erode trust</td></tr>
+        <tr><td><strong>Driver ETDs</strong></td><td>Drivers sometimes adjust to avoid assignments; stale times carry over from previous shift</td><td>Wrong driver assigned; requires Platform Science cross-check as workaround</td></tr>
+        <tr><td><strong>14-Hour On-Duty Clock</strong></td><td>Not factored into dispatch recommendations; system plans against 11-hour drive time only</td><td>Verified dispatches infeasible for multi-stop GDC routes; ~95 drivers affected at one DC</td></tr>
+        <tr><td><strong>Driver Type Classification</strong></td><td>Day-cab/hourly driver types flagged but don't influence HOS calculations</td><td>System treats 10-hour shift drivers as full 11-hour HOS; widespread incorrect planning</td></tr>
+        <tr><td><strong>Calendar Events</strong></td><td>PTO and vacation prevent verified dispatch generation without explanation to the LLM</td><td>LLM sees no plan, doesn't know why; must manually identify and route around</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ EXCEPTION MANAGEMENT ═══ -->
+<div class="section" id="exceptions">
+  <div class="section-header">
+    <h2>Exception Management & Escalation</h2>
+    <p>When the system should act independently versus flagging for human attention</p>
+  </div>
+
+  <h3 class="sub">Exception Types by Handling Mode</h3>
+  <div class="grid-3">
+    <div class="card" style="border-top:3px solid var(--red)">
+      <div class="card-title">High Frequency · Human Required</div>
+      <ul class="blist" style="margin-top:8px">
+        <li>Pallet issues at stores — no empty trailer for backhaul</li>
+        <li>Supplier/vendor not ready at pickup window</li>
+        <li>Driver call-off, breakdown, mechanical failure</li>
+        <li>Refrigerated trailer temperature failure</li>
+        <li>Driver HOS dispute / hours appear manipulated</li>
+        <li>Strict appointment approaching deadline without a driver</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top:3px solid var(--orange)">
+      <div class="card-title">Medium Frequency · Context-Dependent</div>
+      <ul class="blist" style="margin-top:8px">
+        <li>Trip stitch backhaul timing doesn't align operationally</li>
+        <li>ETD appears stale or manipulated by driver</li>
+        <li>Driver near end-of-week with a tight connection</li>
+        <li>Traffic delays in known congestion markets</li>
+        <li>Route reloads due to trailer equipment issues</li>
+        <li>Load not ready with unclear ETA from vendor</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top:3px solid var(--green)">
+      <div class="card-title">Lower Frequency · System Can Handle</div>
+      <ul class="blist" style="margin-top:8px">
+        <li>Load not ready → hold and auto-retry after bills-by update</li>
+        <li>ETD refresh within the 6-minute optimizer cycle</li>
+        <li>Relay trip auto-recommendation on load handoff</li>
+        <li>Set run routing for identical daily loops</li>
+        <li>FLW driver ready → auto-assign to longest available trip</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="sub">How LLMs Currently Learn About Exceptions</h3>
+  <div class="callout cw">
+    <div class="callout-icon">⚠️</div>
+    <div class="callout-body"><strong>Exceptions are reactive, not proactive.</strong> They arrive primarily through Teams Chat from local transportation office coordinators — not surfaced by the system. Drivers call the local office → the local office messages the LLM. Time-critical situations can sit unaddressed until a human sends a message. P1 specifically requested an in-UI at-risk alert when a load approaches its must-depart time without a driver assigned.</div>
+  </div>
+
+  <div class="quote">
+    <p>"I think that would be good — a kind of warning for the LLM like, okay, this still hasn't been dispatched. Is there a reason for this? Almost like an alert calling out: this needs to be serviced at risk right now. Something that brings it to the top of the screen."</p>
+    <div class="quote-attr">— P1 · Western TCC, RDC Outbound</div>
+  </div>
+
+  <div class="callout cw" style="margin-top:8px">
+    <div class="callout-icon">⚠️</div>
+    <div class="callout-body"><strong>On-hold load visibility gap (P2):</strong> Loads placed on hold disappear from the main dispatch screen into a separate bucket requiring intentional navigation to find. LLMs and local offices lose track of on-hold loads, causing vendor calls about pickups nobody knew were still waiting. A visible badge or timer on the main screen would eliminate this class of miss.</div>
+  </div>
+</div>
+
+<!-- ═══ ADOPTION ═══ -->
+<div class="section" id="adoption">
+  <div class="section-header">
+    <h2>Adoption, Change Management & Rollout</h2>
+    <p>How experience level and environment influence readiness for autonomous dispatch</p>
+  </div>
+
+  <h3 class="sub">Experience Level vs. Automation Openness</h3>
+  <div class="card mb-4">
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Profile</th><th>Participant(s)</th><th>Disposition</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>New (&lt;2 yrs)</strong></td>
+          <td>P1</td>
+          <td>High openness; leans heavily on system data; trusts optimizer output</td>
+          <td>No muscle memory from legacy systems; system is ground truth; fewer pre-formed habits</td>
+        </tr>
+        <tr>
+          <td><strong>Mid-tenure (2–5 yrs)</strong></td>
+          <td>P2</td>
+          <td>Very high trust; actively promotes system use; wants to fix data quality upstream</td>
+          <td>Proactively learned how the optimizer works; able to distinguish "bad logic" from "bad data"</td>
+        </tr>
+        <tr>
+          <td><strong>Veteran (15–25 yrs)</strong></td>
+          <td>P3, P4, P5</td>
+          <td>Pragmatic — accepts what works, overrides what doesn't; lower acceptance reflects environment, not resistance</td>
+          <td>More edge cases in their environments; operational intuition system can't replicate; have seen systems fail before</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="callout ci">
+    <div class="callout-icon">💡</div>
+    <div class="callout-body"><strong>Critical nuance:</strong> Lower acceptance rates among veteran LLMs do not equal resistance to automation. P3's &lt;40% is driven by the automated DC releasing loads before they're physically ready and the hourly driver type gap. P4/P5's rate reflects GDC same-day freight timing complexity. None expressed opposition to automation in principle — only to using it in environments where the system's data inputs are unreliable.</div>
+  </div>
+
+  <div class="quote">
+    <p>"I lean heavily in the system... I think the reason acceptance is so low is because we're trying to keep drivers moving so much and we're not trusting the system. I'm usually the one that is all for it — hey, it's planning good, I'm taking it."</p>
+    <div class="quote-attr">— P1 · Western TCC, RDC Outbound (~10 months tenure)</div>
+  </div>
+
+  <h3 class="sub">Adoption Concerns</h3>
+  <div class="grid-2">
+    <div class="card" style="border-left:4px solid var(--red)">
+      <div class="card-title" style="color:var(--red)">🚨 Workforce Reduction Fear (P2)</div>
+      <div class="card-body">P2 surfaced a widely held but rarely stated concern: LLMs worry automation will reduce headcount, not just change their work. P2 doesn't share this personally, but recognizes it's real for others. <em>"There's always going to be one-offs where somebody needs to intervene — but the concerns are there."</em> Addressing this proactively in rollout communication is essential.</div>
+    </div>
+    <div class="card" style="border-left:4px solid var(--orange)">
+      <div class="card-title" style="color:var(--orange)">⚠️ Loss of Control During Active Planning (P3)</div>
+      <div class="card-body">P3's specific scenario: if auto-dispatch fires while an LLM has mentally reserved a driver for a known recovery situation, the system can commit that driver — and once dispatched, recovery is significantly harder. Visibility into pending auto-dispatch actions before they execute is a hard requirement for P3.</div>
+    </div>
+  </div>
+
+  <h3 class="sub">Rollout Recommendations</h3>
+  <div class="card">
+    <div class="impl">
+      <div class="impl-num" style="background:var(--blue)">1</div>
+      <div class="impl-content">
+        <h4>Start with recommendation-only mode — no auto-dispatch initially</h4>
+        <p>Give LLMs a period where the system makes suggestions but takes no action without confirmation. Let them build confidence through observed outcomes before any autonomy is transferred.</p>
+      </div>
+    </div>
+    <div class="impl">
+      <div class="impl-num" style="background:var(--blue)">2</div>
+      <div class="impl-content">
+        <h4>Expand automation by task type and risk level, not by person or command center</h4>
+        <p>Start with the lowest-risk, highest-repetition tasks (identical set runs, FLW auto-dispatch, batch cleanup). Graduate to more complex tasks only after demonstrated accuracy on the lower tiers.</p>
+      </div>
+    </div>
+    <div class="impl">
+      <div class="impl-num" style="background:var(--blue)">3</div>
+      <div class="impl-content">
+        <h4>Teach the system's logic, not just the interface</h4>
+        <p>P2's high trust came from understanding how the optimizer actually works. LLMs who understand the logic can fix bad inputs rather than just overriding outputs — significantly more valuable than compliance with a UI they don't fully understand.</p>
+      </div>
+    </div>
+    <div class="impl">
+      <div class="impl-num" style="background:var(--blue)">4</div>
+      <div class="impl-content">
+        <h4>Provide outcome feedback loops for accepted vs. overridden plans</h4>
+        <p>Show LLMs how their accepted vs. overridden plans performed over time. Evidence-based calibration builds trust more reliably than training alone.</p>
+      </div>
+    </div>
+    <div class="impl">
+      <div class="impl-num" style="background:var(--blue)">5</div>
+      <div class="impl-content">
+        <h4>Address workforce fears directly and early in rollout communication</h4>
+        <p>Frame the capability shift clearly: automation shifts LLM work from repetitive dispatch execution to exception management and strategic oversight — a role upgrade, not a reduction.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ONE BIG FIX ═══ -->
+<div class="section" id="one-thing">
+  <div class="section-header">
+    <h2>If You Could Fix One Thing</h2>
+    <p>Each participant's single highest-priority request — a direct signal for roadmap prioritization</p>
+  </div>
+  <div class="grid-2" style="gap:14px">
+    <div class="fix-card">
+      <div class="fix-person">P1 · Western TCC · RDC Outbound · ~10 months</div>
+      <div class="fix-ask">Improve trip stitching / backhaul optimization logic</div>
+      <div class="fix-detail">The system chases a "perfect" stitch — the exact driver who can handle both store route and backhaul — but this match is hard to find and creates removal overhead. The ask: allow store routes and backhauls to be matched independently, accepting slightly longer deadheads in exchange for more reliable coverage and less rework. Also noted: ~2 loads per week get "stuck" in the system after auto-stitching, requiring escalation calls to resolve.</div>
+    </div>
+    <div class="fix-card">
+      <div class="fix-person">P2 · Western TCC · Set Runs · 3 years</div>
+      <div class="fix-ask">Automate relay trip planning</div>
+      <div class="fix-detail">When a load is relayed (handed from one driver to another at an intermediate DC), the second leg goes unplanned and requires manual LLM intervention. The system should automatically recommend the continuation driver based on ETD, delivery window, domicile, and HOS. P2 named this as the last remaining high-value automation gap for their role — the rules are consistent enough to be algorithmic.</div>
+    </div>
+    <div class="fix-card">
+      <div class="fix-person">P3 · Western TCC · Automated GDC · 20 years</div>
+      <div class="fix-ask">Batch deletion of trips, deadheads, and BOBs in Stride</div>
+      <div class="fix-detail">The single most time-consuming mechanical task. P3 spends 15–45 min/day on pure cleanup (worst case: 1 hour on Tuesdays). P3 even built an automation in CopilotPy but lacks access to deploy it. <em>"Something that's very old can do this in under five minutes."</em> Secondary ask: automate pallet load building — processor emails should trigger load creation automatically rather than requiring manual entry.</div>
+    </div>
+    <div class="fix-card">
+      <div class="fix-person">P4 · Eastern TCC · Perishable GDC · 21 years</div>
+      <div class="fix-ask">Plan deliveries earlier in the delivery window</div>
+      <div class="fix-detail">The optimizer plans toward the late end of windows. P4's GDC sees early-arriving drivers without verified plans while ready freight sits — in one case a 29-hour gap between route readiness and planned dispatch. Changing the optimization objective to deliver as early as feasible within the window would immediately increase acceptance and reduce manual morning intervention across GDC operators. Corroborated by P5's moderator notes.</div>
+    </div>
+    <div class="fix-card" style="border-top-color:var(--purple)">
+      <div class="fix-person" style="color:var(--purple)">P5 · Eastern TCC · Perishable GDC · 21 years (notes)</div>
+      <div class="fix-ask">Improve delivery window planning logic + driver availability visibility</div>
+      <div class="fix-detail">P5's notes reinforce the delivery window optimization theme from P4 — the system consistently plans toward end-of-window, causing early drivers to have no plans. P5 also flagged a pattern of drivers arriving early at DCs with nothing to do, then being unavailable the next day due to timing drift. Better early-in-window planning would naturally resolve both issues by keeping driver schedules symmetric across the work week.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ IMPLICATIONS ═══ -->
+<div class="section" id="implications">
+  <div class="section-header">
+    <h2>Product & Design Implications</h2>
+    <p>Prioritized recommendations for Product, Design, Engineering, and Advanced Analytics</p>
+  </div>
+
+  <h3 class="sub" style="color:var(--red)">🔴 Highest Priority — Fix Before Expanding Autonomy</h3>
+  <div class="card mb-4">
+    <div class="impl">
+      <div class="impl-num" style="background:var(--red)">1</div>
+      <div class="impl-content">
+        <h4>Shift delivery window planning to favor the earliest feasible delivery</h4>
+        <p>The optimizer's bias toward the back of delivery windows directly reduces acceptance and is the single most cited change request across all 5 participants. This is an optimization parameter change — not UI — with the highest estimated impact on acceptance rate across all DC types.</p>
+      </div>
+    </div>
+    <div class="impl">
+      <div class="impl-num" style="background:var(--red)">2</div>
+      <div class="impl-content">
+        <h4>Expand "Verified" to cover the full trip — including backhaul on-time status</h4>
+        <p>Verified currently confirms only the primary store route. LLMs must open every trip with an attached backhaul to verify the backhaul is also on time. Confirmed by transcript (P4) and moderator notes (P5). Verified should mean the entire trip plan is valid.</p>
+      </div>
+    </div>
+    <div class="impl">
+      <div class="impl-num" style="background:var(--red)">3</div>
+      <div class="impl-content">
+        <h4>Don't recommend P-DASH loads until readiness is confirmed — especially at automated DCs</h4>
+        <p>Bills-by times on P-DASH loads are speculative. At automated DCs, they can't be manually corrected. Suppress recommendations on P-DASH loads or visibly flag the readiness uncertainty — rather than generating verified plans on loads that aren't actually ready.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub" style="color:var(--orange)">🟠 High Priority — Core Experience Improvements</h3>
+  <div class="card mb-4">
+    <div class="impl">
+      <div class="impl-num" style="background:var(--orange)">4</div>
+      <div class="impl-content">
+        <h4>Add batch trip deletion to Stride</h4>
+        <p>Restore multi-select delete. 15–45 minutes per LLM per day recovered, zero risk, directly requested by P1 and P3. High impact, low complexity. P3 already built the automation — help them deploy it.</p>
+      </div>
+    </div>
+    <div class="impl">
+      <div class="impl-num" style="background:var(--orange)">5</div>
+      <div class="impl-content">
+        <h4>Surface the 14-hour on-duty clock on every screen that shows driver HOS data</h4>
+        <p>Add the 14-hour column to the trip assignment screen, workload-add dialog, and individual driver view. Prevents a significant class of infeasible recommendations at multi-stop GDCs and makes planning constraints visible where decisions actually happen.</p>
+      </div>
+    </div>
+    <div class="impl">
+      <div class="impl-num" style="background:var(--orange)">6</div>
+      <div class="impl-content">
+        <h4>Honor manual backhaul removal — prevent re-addition for at least one optimizer cycle</h4>
+        <p>When an LLM removes a backhaul, treat it as a "suppress" signal for at least the next cycle. Introduce a configurable cool-down or "do not re-pair" flag. Directly addresses the top source of repeated, frustrating manual work across P1, P2, and P4.</p>
+      </div>
+    </div>
+    <div class="impl">
+      <div class="impl-num" style="background:var(--orange)">7</div>
+      <div class="impl-content">
+        <h4>Add at-risk alerts for loads approaching must-depart time without a dispatch</h4>
+        <p>Surface a prominent in-UI alert when a load is within a configurable threshold of must-depart time and has no driver. Moves exception detection from reactive (Teams chat) to proactive (system alerts). P1's direct request.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub" style="color:var(--blue)">🔵 Medium Priority — Capability Expansion</h3>
+  <div class="card">
+    <div class="impl">
+      <div class="impl-num" style="background:var(--blue)">8</div>
+      <div class="impl-content">
+        <h4>Apply day-cab and hourly driver type constraints to HOS planning calculations</h4>
+        <p>Driver type flags exist but don't affect dispatch planning. Fixing this makes ~95 automated-GDC drivers plannable by the system, removing a major manual bypass category that currently causes P3 to skip entire driver segments in the queue.</p>
+      </div>
+    </div>
+    <div class="impl">
+      <div class="impl-num" style="background:var(--blue)">9</div>
+      <div class="impl-content">
+        <h4>Make on-hold loads visible on the main dispatch screen</h4>
+        <p>On-hold loads disappear from the main view. Add a badge or timer indicator so on-hold status is visible without intentional navigation. Eliminates P2's vendor-calling-about-a-pickup-nobody-knew-was-waiting class of miss.</p>
+      </div>
+    </div>
+    <div class="impl">
+      <div class="impl-num" style="background:var(--blue)">10</div>
+      <div class="impl-content">
+        <h4>Build relay trip auto-planning (Tier 2 automation)</h4>
+        <p>When a load is relayed, automatically recommend the next-leg driver based on ETD, delivery window, domicile, and HOS. P2's top request — the logic is deterministic enough to automate, and the manual version currently creates gaps in load coverage every time a relay executes.</p>
+      </div>
+    </div>
+    <div class="impl">
+      <div class="impl-num" style="background:var(--blue)">11</div>
+      <div class="impl-content">
+        <h4>Add contextual explanation for close-call or unusual dispatch recommendations</h4>
+        <p>Surface a brief explanation when the system makes a tight dispatch or unusual trade-off (layover cost, near-end-of-week, multi-stop clock concerns). Not for every dispatch — only edge cases. Builds calibrated trust without creating noise on routine decisions. P1 and P4/P5 all surfaced this need.</p>
+      </div>
+    </div>
+    <div class="impl">
+      <div class="impl-num" style="background:var(--blue)">12</div>
+      <div class="impl-content">
+        <h4>Surface the optimization cycle timer or last-refreshed timestamp more visibly</h4>
+        <p>The 6-minute refresh timestamp exists but is easy to miss. A more visible countdown or refresh indicator helps LLMs decide whether to wait for a better recommendation or intervene manually — reducing premature manual dispatches that bypass valid system plans. P2's direct request.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <p><strong>Driver Workload Assignment — Research Findings</strong> &nbsp;·&nbsp; Project Raptor &nbsp;·&nbsp; June 2026</p>
+  <p style="margin-top:6px">Study Owner: Ryan Pace, UX Research &nbsp;·&nbsp; Stakeholders: Kumaresan, Jepson, Singh, Pottorff</p>
+  <p style="margin-top:10px;color:var(--gray-200)">Per participant consent, feedback has not been attributed directly to individuals in this readout.</p>
+</div>
+
+</div>
+
+<script>
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    e.preventDefault();
+    const t=document.querySelector(a.getAttribute('href'));
+    if(t) t.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+});
+const sections=document.querySelectorAll('.section[id]');
+const links=document.querySelectorAll('.topnav a');
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      links.forEach(l=>l.classList.remove('active'));
+      const al=document.querySelector(`.topnav a[href="#${e.target.id}"]`);
+      if(al) al.classList.add('active');
+    }
+  });
+},{rootMargin:'-15% 0px -75% 0px'});
+sections.forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>
